@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TECH AI HUB</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#070a08;color:#eaffef;font-family:Arial,sans-serif}
+header{padding:20px;background:#0c120e;border-bottom:1px solid #173c24;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:bold;color:#39ff75}
+button{background:#39ff75;color:#061009;border:0;padding:12px 17px;border-radius:9px;font-weight:bold;cursor:pointer}
+.container{max-width:950px;margin:auto;padding:22px}
+.hero{padding:35px 10px;text-align:center}
+.hero h1{font-size:35px;color:#39ff75}
+.hero p{color:#a5b9aa}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
+.tool{background:#101a13;border:1px solid #21482c;border-radius:13px;padding:20px;cursor:pointer}
+.tool:hover{border-color:#39ff75}
+.tool h3{color:#39ff75;margin-top:0}
+.panel{background:#101a13;border:1px solid #21482c;padding:18px;border-radius:13px;margin-top:22px}
+input,textarea{width:100%;padding:13px;margin:8px 0;background:#080d09;color:white;border:1px solid #31583a;border-radius:8px}
+textarea{min-height:110px;resize:vertical}
+#app{display:none}
+#status{color:#39ff75;margin-top:12px}
+footer{text-align:center;color:#829487;padding:30px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">TECH AI HUB</div>
+  <button id="loginBtn" onclick="login()">Google Login</button>
+  <button id="logoutBtn" onclick="logout()" style="display:none">Logout</button>
+</header>
+
+<div class="container">
+<section class="hero">
+  <h1>YOUR AI. ONE HUB.</h1>
+  <p>One platform. Multiple AI tools. Powered by TECH AI HUB.</p>
+  <p id="status">Please sign in to continue.</p>
+</section>
+
+<section id="welcome" class="panel">
+  <h2>Welcome to TECH AI HUB 🚀</h2>
+  <p>Sign in with Google to access your AI workspace.</p>
+  <button onclick="login()">Continue with Google</button>
+</section>
+
+<section id="app">
+  <h2>AI Workspace</h2>
+  <div class="grid">
+    <div class="tool" onclick="openTool('chat')"><h3>AI Chat</h3><p>Ask questions</p></div>
+    <div class="tool" onclick="openTool('code')"><h3>Code Assistant</h3><p>Get coding help</p></div>
+    <div class="tool" onclick="openTool('translate')"><h3>Translator</h3><p>Translate text</p></div>
+    <div class="tool" onclick="openTool('explain')"><h3>AI Explainer</h3><p>Understand topics</p></div>
+    <div class="tool" onclick="openTool('website')"><h3>Website Maker</h3><p>Create website code</p></div>
+    <div class="tool" onclick="openTool('image')"><h3>Image Generator</h3><p>Generate images</p></div>
+  </div>
+
+  <div class="panel">
+    <h2 id="toolTitle">AI Chat</h2>
+    <textarea id="prompt" placeholder="Type your message here..."></textarea>
+    <button onclick="sendPrompt()">Send Request</button>
+    <div id="output" style="white-space:pre-wrap;margin-top:18px"></div>
+  </div>
+</section>
+</div>
+
+<footer>TECH AI HUB · Developed by Jatin 🚀</footer>
+
+<script>
+const SUPABASE_URL = "https://bawkgdqbnuiqqkdplywx.supabase.co";
+const SUPABASE_KEY = "PASTE_YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY";
+const API_URL = "PASTE_YOUR_RENDER_BACKEND_URL";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentTool = "chat";
+
+async function login(){
+  if(SUPABASE_KEY.startsWith("PASTE_")){
+    alert("Pehle Supabase Publishable/Anon Key add karo.");
+    return;
+  }
+  const {error} = await db.auth.signInWithOAuth({
+    provider:"google",
+    options:{redirectTo:window.location.href}
+  });
+  if(error) alert(error.message);
+}
+
+async function logout(){
+  await db.auth.signOut();
+  location.reload();
+}
+
+async function checkUser(){
+  if(SUPABASE_KEY.startsWith("PASTE_")){
+    document.getElementById("status").textContent="Supabase key setup pending";
+    return;
+  }
+  const {data} = await db.auth.getSession();
+  const user = data.session?.user;
+  document.getElementById("welcome").style.display=user?"none":"block";
+  document.getElementById("app").style.display=user?"block":"none";
+  document.getElementById("loginBtn").style.display=user?"none":"block";
+  document.getElementById("logoutBtn").style.display=user?"block":"none";
+  document.getElementById("status").textContent=user?
+    "Signed in: "+user.email:"Please sign in to continue.";
+}
+
+function openTool(tool){
+  currentTool=tool;
+  const names={
+    chat:"AI Chat",code:"Code Assistant",translate:"Translator",
+    explain:"AI Explainer",website:"Website Maker",image:"Image Generator"
+  };
+  document.getElementById("toolTitle").textContent=names[tool];
+  document.getElementById("output").textContent="";
+}
+
+async function sendPrompt(){
+  const prompt=document.getElementById("prompt").value.trim();
+  if(!prompt)return;
+  if(API_URL.startsWith("PASTE_")){
+    document.getElementById("output").textContent=
+      "AI backend abhi connect nahi hua hai. Backend setup pending.";
+    return;
+  }
+  document.getElementById("output").textContent="Please wait...";
+  try{
+    const {data:{session}}=await db.auth.getSession();
+    const response=await fetch(API_URL+"/api/"+currentTool,{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":"Bearer "+session.access_token
+      },
+      body:JSON.stringify({prompt})
+    });
+    const result=await response.json();
+    document.getElementById("output").textContent=
+      result.response || result.message || JSON.stringify(result);
+  }catch(error){
+    document.getElementById("output").textContent="Connection error: "+error.message;
+  }
+}
+
+db.auth.onAuthStateChange(()=>checkUser());
+checkUser();
+</script>
+</body>
+</html>
