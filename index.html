@@ -1,76 +1,171 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TECH AI HUB</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TECH AI HUB | Intelligence Platform</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+:root{--bg:#070b08;--panel:#0e1711;--panel2:#132019;--line:#203c29;--green:#39ff75;--muted:#91a397;--white:#effff2}
 *{box-sizing:border-box}
-body{margin:0;background:#070a08;color:#eaffef;font-family:Arial,sans-serif}
-header{padding:20px;background:#0c120e;border-bottom:1px solid #173c24;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:22px;font-weight:bold;color:#39ff75}
-button{background:#39ff75;color:#061009;border:0;padding:12px 17px;border-radius:9px;font-weight:bold;cursor:pointer}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
+button{cursor:pointer;font:inherit}
 button:disabled{opacity:.5;cursor:not-allowed}
-.container{max-width:950px;margin:auto;padding:22px}
-.hero{padding:35px 10px;text-align:center}
-.hero h1{font-size:35px;color:#39ff75}
-.hero p{color:#a5b9aa}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px}
-.tool{background:#101a13;border:1px solid #21482c;border-radius:13px;padding:20px;cursor:pointer}
-.tool:hover{border-color:#39ff75}
-.tool h3{color:#39ff75;margin-top:0}
-.panel{background:#101a13;border:1px solid #21482c;padding:18px;border-radius:13px;margin-top:22px}
-input,textarea{width:100%;padding:13px;margin:8px 0;background:#080d09;color:white;border:1px solid #31583a;border-radius:8px}
-textarea{min-height:110px;resize:vertical}
-#app{display:none}
-#status{color:#39ff75;margin-top:12px}
-footer{text-align:center;color:#829487;padding:30px}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-card{width:100%;max-width:440px;padding:35px;background:var(--panel);border:1px solid var(--line);border-radius:22px;text-align:center;box-shadow:0 20px 80px #0008}
+.logo{font-size:24px;font-weight:900;letter-spacing:2px;color:var(--green)}
+.login-card h1{font-size:32px;margin:35px 0 12px}
+.login-card p{color:var(--muted);line-height:1.7}
+.primary{background:var(--green);color:#061009;border:0;border-radius:10px;padding:13px 20px;font-weight:bold}
+.secondary{background:#142219;color:white;border:1px solid var(--line);border-radius:9px;padding:10px 14px}
+#login .primary{width:100%;margin-top:18px}
+#status{font-size:12px;color:var(--green);margin-top:15px}
+#dashboard{display:none;min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:250px;background:#09110b;border-right:1px solid var(--line);padding:25px 15px;display:flex;flex-direction:column;z-index:5}
+.brand{font-size:21px;color:var(--green);font-weight:900;letter-spacing:1px;padding:5px 10px}
+.brand small{display:block;font-size:9px;color:var(--muted);letter-spacing:3px;margin-top:7px}
+.nav-title{font-size:10px;color:#738779;letter-spacing:2px;margin:32px 12px 12px}
+.nav button{display:block;width:100%;padding:13px 12px;border:1px solid transparent;border-radius:10px;background:transparent;color:#aebdb1;text-align:left;margin:4px 0}
+.nav button:hover,.nav button.active{background:#14251a;border-color:#285638;color:var(--green)}
+.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:18px}
+.profile{padding:13px;border:1px solid var(--line);border-radius:12px;background:#101b13;font-size:12px;color:var(--muted);line-height:1.8}
+.main{margin-left:250px;padding:27px 34px 50px;max-width:1600px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
+.eyebrow{font-size:10px;color:var(--green);letter-spacing:2px;font-weight:bold}
+.topbar h2{margin:8px 0 0;font-size:23px}
+.online{font-size:11px;color:var(--green);background:#102017;border:1px solid #245638;padding:9px 13px;border-radius:30px}
+.hero{position:relative;overflow:hidden;border:1px solid #245236;border-radius:22px;padding:38px;background:radial-gradient(ellipse at 90% 0%,#174b2b66,transparent 45%),linear-gradient(120deg,#101c13,#0a100c)}
+.hero h1{font-size:clamp(32px,4vw,49px);letter-spacing:-2px;margin:15px 0}
+.hero h1 span{color:var(--green)}
+.hero p{max-width:550px;color:#a2b6a7;line-height:1.8}
+.hero:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #39ff7520;border-radius:50%;right:-55px;top:-75px;box-shadow:0 0 0 30px #39ff7508,0 0 0 60px #39ff7505;pointer-events:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0 30px}
+.stat{padding:19px;background:var(--panel);border:1px solid var(--line);border-radius:15px}
+.stat small{font-size:10px;color:var(--muted)}
+.stat strong{display:block;font-size:25px;color:var(--green);margin-top:12px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:30px 0 16px}
+.section-head h2{font-size:19px;margin:0}
+.section-head span{font-size:10px;color:var(--muted)}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tool{padding:20px;background:linear-gradient(145deg,#111d14,#0b120d);border:1px solid var(--line);border-radius:16px;cursor:pointer;transition:.2s;min-height:150px}
+.tool:hover{transform:translateY(-4px);border-color:var(--green);box-shadow:0 12px 35px #39ff7510}
+.tool-icon{height:40px;width:40px;display:grid;place-items:center;border-radius:11px;background:#193323;color:var(--green);font-size:20px;margin-bottom:15px}
+.tool h3{font-size:15px;margin:0 0 8px}
+.tool p{font-size:12px;color:var(--muted);line-height:1.6;margin:0}
+.workspace{display:none;margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:20px;scroll-margin-top:20px}
+.workspace-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.workspace-head h2{font-size:19px}
+textarea{width:100%;min-height:130px;resize:vertical;margin-top:16px;padding:15px;background:#080e09;color:white;border:1px solid #294a32;border-radius:12px;font:14px/1.6 Arial;outline:none}
+textarea:focus{border-color:var(--green)}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.hint{font-size:11px;color:var(--muted)}
+.output{display:none;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;background:#080e09;border:1px solid var(--line);border-radius:12px;padding:17px;margin-top:18px}
+.history{display:none;gap:8px;margin:15px 0}
+.history button{padding:12px;text-align:left;background:#101b13;color:white;border:1px solid var(--line);border-radius:9px}
+footer{text-align:center;color:#718477;font-size:11px;margin-top:45px}
+@media(max-width:950px){.tools{grid-template-columns:repeat(2,1fr)}.main{padding:22px}}
+@media(max-width:650px){
+.sidebar{width:70px;padding:18px 7px}
+.brand{font-size:0;text-align:center;padding:7px 0}
+.brand:before{content:"T";font-size:25px}
+.brand small,.nav-title,.nav button span,.profile{display:none}
+.nav button{text-align:center;padding:14px 3px;font-size:17px}
+.main{margin-left:70px;padding:18px 12px 35px}
+.topbar h2{font-size:18px}
+.hero{padding:25px 18px}
+.stats{gap:7px}
+.stat{padding:12px}
+.stat strong{font-size:18px}
+.stat small{font-size:9px}
+.tools{gap:9px}
+.tool{padding:13px;min-height:140px}
+.tool h3{font-size:13px}
+.tool p{font-size:11px}
+.workspace{padding:13px}
+.online{font-size:9px;padding:8px}
+}
+@media(max-width:360px){.tools{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 
-<header>
-<div class="logo">TECH AI HUB</div>
-<button id="logoutBtn" onclick="logout()" style="display:none">Exit Guest</button>
-</header>
-
-<div class="container">
-<section class="hero">
-<h1>YOUR AI. ONE HUB.</h1>
-<p>One platform. Multiple AI tools. Powered by TECH AI HUB.</p>
-<p id="status">Checking session...</p>
+<section id="login">
+ <div class="login-card">
+  <div class="logo">TECH AI HUB</div>
+  <div class="eyebrow" style="margin-top:12px">INTELLIGENCE PLATFORM</div>
+  <h1>Your AI.<br><span style="color:var(--green)">One Hub.</span></h1>
+  <p>Your personal AI workspace for coding, learning, creating and exploring ideas.</p>
+  <button class="primary" id="guestBtn" onclick="login()">Continue as Guest ↗</button>
+  <div id="status">Connecting to secure guest access...</div>
+ </div>
 </section>
 
-<section id="welcome" class="panel">
-<h2>Welcome to TECH AI HUB 🚀</h2>
-<p>Use AI tools without Google login.</p>
-<button id="guestBtn" onclick="login()">Continue as Guest</button>
-</section>
+<div id="dashboard">
+<aside class="sidebar">
+ <div class="brand">TECH AI HUB<small>INTELLIGENCE PLATFORM</small></div>
+ <div class="nav-title">MAIN MENU</div>
+ <div class="nav">
+  <button class="active" onclick="goHome(this)">⌂ <span>Overview</span></button>
+  <button onclick="chooseTool('chat',this)">◈ <span>AI Chat</span></button>
+  <button onclick="chooseTool('code',this)">⌘ <span>Code Studio</span></button>
+  <button onclick="chooseTool('website',this)">▣ <span>Website Builder</span></button>
+  <button onclick="chooseTool('translate',this)">文 <span>Translator</span></button>
+  <button onclick="chooseTool('explain',this)">✧ <span>AI Explainer</span></button>
+ </div>
+ <div class="nav-title">PERSONAL</div>
+ <div class="nav">
+  <button onclick="showHistory()">◷ <span>Chat History</span></button>
+  <button onclick="logout()">⇥ <span>Exit Guest</span></button>
+ </div>
+ <div class="side-bottom"><div class="profile">● GUEST ACCOUNT<br>Daily limit: 20 requests<br>TECH AI HUB</div></div>
+</aside>
 
-<section id="app">
-<h2>AI Workspace</h2>
-<p id="guestInfo">Guest account · Daily limit: 20 requests</p>
+<main class="main">
+ <div class="topbar">
+  <div><div class="eyebrow">YOUR INTELLIGENCE SPACE</div><h2 id="pageTitle">Overview</h2></div>
+  <div class="online">● SYSTEM ONLINE</div>
+ </div>
 
-<div class="grid">
-<div class="tool" onclick="openTool('chat')"><h3>AI Chat</h3><p>Ask questions</p></div>
-<div class="tool" onclick="openTool('code')"><h3>Code Assistant</h3><p>Get coding help</p></div>
-<div class="tool" onclick="openTool('translate')"><h3>Translator</h3><p>Translate text</p></div>
-<div class="tool" onclick="openTool('explain')"><h3>AI Explainer</h3><p>Understand topics</p></div>
-<div class="tool" onclick="openTool('website')"><h3>Website Maker</h3><p>Create website code</p></div>
-<div class="tool" style="opacity:.5" onclick="imageUnavailable()"><h3>Image Generator</h3><p>Not connected yet</p></div>
+ <section id="homePage">
+  <div class="hero">
+   <div class="eyebrow">WELCOME TO THE FUTURE</div>
+   <h1>YOUR AI.<br><span>ONE HUB.</span></h1>
+   <p>One intelligent workspace for your ideas, code, creativity and learning. Explore your tools and make something extraordinary.</p>
+   <button class="primary" onclick="chooseTool('chat')">Explore Workspace ↗</button>
+  </div>
+  <div class="stats">
+   <div class="stat"><small>ACCOUNT TYPE</small><strong>GUEST</strong></div>
+   <div class="stat"><small>DAILY REQUEST LIMIT</small><strong>20</strong></div>
+   <div class="stat"><small>AVAILABLE AI TOOLS</small><strong>05</strong></div>
+  </div>
+  <div class="section-head"><h2>Explore AI Tools</h2><span>CHOOSE YOUR WORKSPACE ↗</span></div>
+  <div class="tools">
+   <div class="tool" onclick="chooseTool('chat')"><div class="tool-icon">◈</div><h3>AI Chat</h3><p>Ask questions and explore ideas with AI.</p></div>
+   <div class="tool" onclick="chooseTool('code')"><div class="tool-icon">⌘</div><h3>Code Studio</h3><p>Programming assistance and code explanations.</p></div>
+   <div class="tool" onclick="chooseTool('website')"><div class="tool-icon">▣</div><h3>Website Builder</h3><p>Generate HTML, CSS and JavaScript code.</p></div>
+   <div class="tool" onclick="chooseTool('translate')"><div class="tool-icon">文</div><h3>Translator</h3><p>Translate text between languages.</p></div>
+   <div class="tool" onclick="chooseTool('explain')"><div class="tool-icon">✧</div><h3>AI Explainer</h3><p>Understand complex topics in simple words.</p></div>
+   <div class="tool"><div class="tool-icon">＋</div><h3>More coming</h3><p>New AI experiences are being planned.</p></div>
+  </div>
+ </section>
+
+ <section class="workspace" id="workPage">
+  <div class="workspace-head">
+   <h2 id="toolTitle">AI Chat</h2>
+   <button class="secondary" onclick="newChat()">＋ New Chat</button>
+  </div>
+  <div id="historyList" class="history"></div>
+  <textarea id="prompt" placeholder="Type your message here..."></textarea>
+  <div class="actions">
+   <span class="hint">Your AI assistant is ready.</span>
+   <button class="primary" id="sendBtn" onclick="sendPrompt()">Send Request ↗</button>
+  </div>
+  <div id="output" class="output"></div>
+ </section>
+ <footer>TECH AI HUB · Developed by Jatin 🚀</footer>
+</main>
 </div>
-
-<div class="panel">
-<h2 id="toolTitle">AI Chat</h2>
-<textarea id="prompt" placeholder="Type your message here..."></textarea>
-<button id="sendBtn" onclick="sendPrompt()">Send Request</button>
-<div id="output" style="white-space:pre-wrap;margin-top:18px;overflow-wrap:anywhere"></div>
-</div>
-</section>
-</div>
-
-<footer>TECH AI HUB · Developed by Jatin 🚀</footer>
 
 <script>
 const SUPABASE_URL="https://bawkgdqbnuiqqkdplywx.supabase.co";
@@ -78,126 +173,128 @@ const SUPABASE_KEY="sb_publishable_URKK_Lzq9xf3f9UAoIyUTw_tLjpoIXX";
 const API_URL="https://tech-ai-hub.onrender.com";
 
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
-auth:{
-persistSession:true,
-autoRefreshToken:true,
-detectSessionInUrl:true,
-storageKey:"tech-ai-hub-auth"
-}
+ auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"tech-ai-hub-auth"}
 });
 
-let currentTool="chat";
-let busy=false;
+let currentTool="chat",busy=false,currentChatId=null,chats=[];
+const names={chat:"AI Chat",code:"Code Studio",website:"Website Builder",translate:"Translator",explain:"AI Explainer"};
 
 function showUser(user){
-document.getElementById("welcome").style.display=user?"none":"block";
-document.getElementById("app").style.display=user?"block":"none";
-document.getElementById("logoutBtn").style.display=user?"block":"none";
-
-document.getElementById("status").textContent=user
-?"Guest session active"
-:"Ready to start your guest session.";
+ document.getElementById("login").style.display=user?"none":"grid";
+ document.getElementById("dashboard").style.display=user?"block":"none";
+ document.getElementById("status").textContent=user?"Guest session active":"Ready to start";
 }
-
 async function login(){
-const btn=document.getElementById("guestBtn");
-btn.disabled=true;
-btn.textContent="Creating guest session...";
-
-try{
-const {data,error}=await db.auth.signInAnonymously();
-if(error)throw error;
-showUser(data.user);
-}catch(error){
-alert("Guest login failed: "+error.message);
-}finally{
-btn.disabled=false;
-btn.textContent="Continue as Guest";
+ const btn=document.getElementById("guestBtn");
+ btn.disabled=true;btn.textContent="Creating guest session...";
+ try{
+  const {data,error}=await db.auth.signInAnonymously();
+  if(error)throw error;
+  showUser(data.user);
+ }catch(e){alert("Guest login failed: "+e.message)}
+ finally{btn.disabled=false;btn.textContent="Continue as Guest ↗"}
 }
-}
-
 async function logout(){
-await db.auth.signOut();
-showUser(null);
+ await db.auth.signOut();showUser(null);
 }
-
-function openTool(tool){
-currentTool=tool;
-const names={
-chat:"AI Chat",
-code:"Code Assistant",
-translate:"Translator",
-explain:"AI Explainer",
-website:"Website Maker"
-};
-document.getElementById("toolTitle").textContent=names[tool]||"AI Tool";
-document.getElementById("output").textContent="";
+function setActive(el){
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+ if(el)el.classList.add("active");
 }
-
-function imageUnavailable(){
-document.getElementById("output").textContent=
-"Image generation is not connected yet.";
+function goHome(el){
+ setActive(el);
+ document.getElementById("homePage").style.display="block";
+ document.getElementById("workPage").style.display="none";
+ document.getElementById("pageTitle").textContent="Overview";
 }
-
-async function checkUser(){
-const {data,error}=await db.auth.getSession();
-if(error){
-document.getElementById("status").textContent="Session check failed.";
-return;
+function chooseTool(tool,el){
+ currentTool=tool;setActive(el);
+ document.getElementById("homePage").style.display="none";
+ document.getElementById("workPage").style.display="block";
+ document.getElementById("pageTitle").textContent="Workspace";
+ document.getElementById("toolTitle").textContent=names[tool];
+ document.getElementById("output").style.display="none";
+ document.getElementById("historyList").style.display="none";
+ currentChatId=null;
+ newChat();
 }
-showUser(data.session?.user||null);
+function saveChats(){
+ try{localStorage.setItem("techHubChats",JSON.stringify(chats))}catch(e){}
 }
-
+function loadChats(){
+ try{chats=JSON.parse(localStorage.getItem("techHubChats")||"[]")}catch(e){chats=[]}
+}
+function newChat(){
+ currentChatId=String(Date.now());
+ chats.unshift({id:currentChatId,tool:currentTool,title:"New conversation",messages:[]});
+ chats=chats.slice(0,30);saveChats();renderHistory();
+ document.getElementById("prompt").value="";
+ document.getElementById("output").style.display="none";
+}
+function renderHistory(){
+ const list=document.getElementById("historyList");list.innerHTML="";
+ chats.forEach(chat=>{
+  const b=document.createElement("button");
+  b.textContent=(chat.tool.toUpperCase()+" · "+chat.title).slice(0,65);
+  b.onclick=()=>openChat(chat.id);
+  list.appendChild(b);
+ });
+}
+function openChat(id){
+ const chat=chats.find(c=>c.id===id);if(!chat)return;
+ currentChatId=id;currentTool=chat.tool;
+ document.getElementById("homePage").style.display="none";
+ document.getElementById("workPage").style.display="block";
+ document.getElementById("pageTitle").textContent="Workspace";
+ document.getElementById("toolTitle").textContent=names[currentTool];
+ document.getElementById("historyList").style.display="none";
+ const out=document.getElementById("output");out.style.display="block";
+ out.textContent=chat.messages.map(m=>(m.role==="user"?"YOU: ":"AI: ")+m.text).join("\n\n");
+}
+function showHistory(){
+ document.getElementById("homePage").style.display="none";
+ document.getElementById("workPage").style.display="block";
+ document.getElementById("pageTitle").textContent="Chat History";
+ document.getElementById("historyList").style.display="grid";
+ document.getElementById("output").style.display="none";
+ renderHistory();
+}
 async function sendPrompt(){
-if(busy)return;
-
-const prompt=document.getElementById("prompt").value.trim();
-if(!prompt)return;
-
-const {data:{session}}=await db.auth.getSession();
-
-if(!session){
-showUser(null);
-return;
+ if(busy)return;
+ const field=document.getElementById("prompt"),prompt=field.value.trim();
+ if(!prompt)return;
+ const {data:{session}}=await db.auth.getSession();
+ if(!session){showUser(null);return}
+ if(!currentChatId)newChat();
+ busy=true;
+ const btn=document.getElementById("sendBtn"),out=document.getElementById("output");
+ btn.disabled=true;btn.textContent="Generating...";
+ out.style.display="block";out.textContent="Please wait...";
+ try{
+  const response=await fetch(API_URL+"/api/"+currentTool,{
+   method:"POST",
+   headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},
+   body:JSON.stringify({prompt})
+  });
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||"Request failed");
+  const answer=result.response||"No response received.";
+  const chat=chats.find(c=>c.id===currentChatId);
+  if(chat){
+   if(!chat.messages.length)chat.title=prompt.slice(0,42);
+   chat.messages.push({role:"user",text:prompt},{role:"ai",text:answer});
+   saveChats();renderHistory();
+  }
+  out.textContent=answer;field.value="";
+ }catch(e){out.textContent="Error: "+e.message}
+ finally{busy=false;btn.disabled=false;btn.textContent="Send Request ↗"}
 }
-
-busy=true;
-const btn=document.getElementById("sendBtn");
-btn.disabled=true;
-document.getElementById("output").textContent="Please wait...";
-
-try{
-const response=await fetch(API_URL+"/api/"+currentTool,{
-method:"POST",
-headers:{
-"Content-Type":"application/json",
-"Authorization":"Bearer "+session.access_token
-},
-body:JSON.stringify({prompt})
+db.auth.onAuthStateChange((event,session)=>showUser(session?.user||null));
+loadChats();
+db.auth.getSession().then(({data,error})=>{
+ if(error){document.getElementById("status").textContent="Session check failed";return}
+ showUser(data.session?.user||null);
 });
-
-const result=await response.json();
-
-if(!response.ok){
-throw new Error(result.error||"Request failed");
-}
-
-document.getElementById("output").textContent=
-result.response||"No response received.";
-
-}catch(error){
-document.getElementById("output").textContent=error.message;
-}finally{
-busy=false;
-btn.disabled=false;
-}
-}
-
-db.auth.onAuthStateChange((event,session)=>{
-showUser(session?.user||null);
-});
-
-checkUser();
 </script>
 </body>
 </html>
