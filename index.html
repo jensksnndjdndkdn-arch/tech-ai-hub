@@ -11,6 +11,7 @@ body{margin:0;background:#070a08;color:#eaffef;font-family:Arial,sans-serif}
 header{padding:20px;background:#0c120e;border-bottom:1px solid #173c24;display:flex;justify-content:space-between;align-items:center}
 .logo{font-size:22px;font-weight:bold;color:#39ff75}
 button{background:#39ff75;color:#061009;border:0;padding:12px 17px;border-radius:9px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
 .container{max-width:950px;margin:auto;padding:22px}
 .hero{padding:35px 10px;text-align:center}
 .hero h1{font-size:35px;color:#39ff75}
@@ -31,39 +32,40 @@ footer{text-align:center;color:#829487;padding:30px}
 
 <header>
 <div class="logo">TECH AI HUB</div>
-<button id="loginBtn" onclick="login()">Google Login</button>
-<button id="logoutBtn" onclick="logout()" style="display:none">Logout</button>
+<button id="logoutBtn" onclick="logout()" style="display:none">Exit Guest</button>
 </header>
 
 <div class="container">
 <section class="hero">
 <h1>YOUR AI. ONE HUB.</h1>
 <p>One platform. Multiple AI tools. Powered by TECH AI HUB.</p>
-<p id="status">Checking login...</p>
+<p id="status">Checking session...</p>
 </section>
 
 <section id="welcome" class="panel">
 <h2>Welcome to TECH AI HUB 🚀</h2>
-<p>Sign in with Google to access your AI workspace.</p>
-<button onclick="login()">Continue with Google</button>
+<p>Use AI tools without Google login.</p>
+<button id="guestBtn" onclick="login()">Continue as Guest</button>
 </section>
 
 <section id="app">
 <h2>AI Workspace</h2>
+<p id="guestInfo">Guest account · Daily limit: 20 requests</p>
+
 <div class="grid">
 <div class="tool" onclick="openTool('chat')"><h3>AI Chat</h3><p>Ask questions</p></div>
 <div class="tool" onclick="openTool('code')"><h3>Code Assistant</h3><p>Get coding help</p></div>
 <div class="tool" onclick="openTool('translate')"><h3>Translator</h3><p>Translate text</p></div>
 <div class="tool" onclick="openTool('explain')"><h3>AI Explainer</h3><p>Understand topics</p></div>
 <div class="tool" onclick="openTool('website')"><h3>Website Maker</h3><p>Create website code</p></div>
-<div class="tool" onclick="openTool('image')"><h3>Image Generator</h3><p>Generate images</p></div>
+<div class="tool" style="opacity:.5" onclick="imageUnavailable()"><h3>Image Generator</h3><p>Not connected yet</p></div>
 </div>
 
 <div class="panel">
 <h2 id="toolTitle">AI Chat</h2>
 <textarea id="prompt" placeholder="Type your message here..."></textarea>
-<button onclick="sendPrompt()">Send Request</button>
-<div id="output" style="white-space:pre-wrap;margin-top:18px"></div>
+<button id="sendBtn" onclick="sendPrompt()">Send Request</button>
+<div id="output" style="white-space:pre-wrap;margin-top:18px;overflow-wrap:anywhere"></div>
 </div>
 </section>
 </div>
@@ -85,69 +87,85 @@ storageKey:"tech-ai-hub-auth"
 });
 
 let currentTool="chat";
-let checking=false;
+let busy=false;
 
 function showUser(user){
 document.getElementById("welcome").style.display=user?"none":"block";
 document.getElementById("app").style.display=user?"block":"none";
-document.getElementById("loginBtn").style.display=user?"none":"block";
 document.getElementById("logoutBtn").style.display=user?"block":"none";
-document.getElementById("status").textContent=user?
-"Signed in: "+user.email:"Please sign in to continue.";
+
+document.getElementById("status").textContent=user
+?"Guest session active"
+:"Ready to start your guest session.";
 }
 
 async function login(){
-const {error}=await db.auth.signInWithOAuth({
-provider:"google",
-options:{
-redirectTo:"https://jensksnndjdndkdn-arch.github.io/tech-ai-hub/"
+const btn=document.getElementById("guestBtn");
+btn.disabled=true;
+btn.textContent="Creating guest session...";
+
+try{
+const {data,error}=await db.auth.signInAnonymously();
+if(error)throw error;
+showUser(data.user);
+}catch(error){
+alert("Guest login failed: "+error.message);
+}finally{
+btn.disabled=false;
+btn.textContent="Continue as Guest";
 }
-});
-if(error)alert(error.message);
 }
 
 async function logout(){
-const {error}=await db.auth.signOut();
-if(error){alert(error.message);return;}
+await db.auth.signOut();
 showUser(null);
-}
-
-async function checkUser(){
-if(checking)return;
-checking=true;
-try{
-const {data,error}=await db.auth.getSession();
-if(error)throw error;
-showUser(data.session?.user||null);
-}catch(error){
-document.getElementById("status").textContent="Login check failed: "+error.message;
-}finally{
-checking=false;
-}
 }
 
 function openTool(tool){
 currentTool=tool;
 const names={
-chat:"AI Chat",code:"Code Assistant",
-translate:"Translator",explain:"AI Explainer",
-website:"Website Maker",image:"Image Generator"
+chat:"AI Chat",
+code:"Code Assistant",
+translate:"Translator",
+explain:"AI Explainer",
+website:"Website Maker"
 };
-document.getElementById("toolTitle").textContent=names[tool];
+document.getElementById("toolTitle").textContent=names[tool]||"AI Tool";
 document.getElementById("output").textContent="";
 }
 
+function imageUnavailable(){
+document.getElementById("output").textContent=
+"Image generation is not connected yet.";
+}
+
+async function checkUser(){
+const {data,error}=await db.auth.getSession();
+if(error){
+document.getElementById("status").textContent="Session check failed.";
+return;
+}
+showUser(data.session?.user||null);
+}
+
 async function sendPrompt(){
+if(busy)return;
+
 const prompt=document.getElementById("prompt").value.trim();
 if(!prompt)return;
 
 const {data:{session}}=await db.auth.getSession();
+
 if(!session){
 showUser(null);
 return;
 }
 
+busy=true;
+const btn=document.getElementById("sendBtn");
+btn.disabled=true;
 document.getElementById("output").textContent="Please wait...";
+
 try{
 const response=await fetch(API_URL+"/api/"+currentTool,{
 method:"POST",
@@ -157,11 +175,21 @@ headers:{
 },
 body:JSON.stringify({prompt})
 });
+
 const result=await response.json();
+
+if(!response.ok){
+throw new Error(result.error||"Request failed");
+}
+
 document.getElementById("output").textContent=
-result.response||result.message||JSON.stringify(result);
+result.response||"No response received.";
+
 }catch(error){
-document.getElementById("output").textContent="Connection error: "+error.message;
+document.getElementById("output").textContent=error.message;
+}finally{
+busy=false;
+btn.disabled=false;
 }
 }
 
