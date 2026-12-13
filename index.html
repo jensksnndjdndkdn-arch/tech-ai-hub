@@ -2,384 +2,232 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#050b12">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05090e">
 <title>TECH AI HUB</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#05090f;--panel:#0a1420;--panel2:#0d1b29;--line:rgba(63,225,255,.18);--cyan:#20eaff;--cyan2:#00aeca;--text:#e9fbff;--muted:#8299a8;--glow:0 0 28px rgba(32,234,255,.16)}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:radial-gradient(ellipse at 75% -10%,rgba(0,184,220,.13),transparent 38%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial,sans-serif;min-height:100vh}
-button,textarea,input{font:inherit}
+:root{--bg:#05090e;--panel:#0b141d;--cyan:#00eaff;--text:#edfaff;--muted:#8296a5;--border:rgba(0,234,255,.17)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+button,textarea{font:inherit}
 button{cursor:pointer}
-#splash{position:fixed;inset:0;z-index:99;background:#02060b;display:grid;place-items:center;transition:opacity .7s ease,visibility .7s ease}
+.glow{position:fixed;width:250px;height:250px;background:#00eaff;filter:blur(150px);opacity:.1;pointer-events:none;z-index:-1}
+.glow.one{top:0;left:-100px}.glow.two{right:-100px;bottom:0}
+#splash{position:fixed;inset:0;background:#03070b;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99;transition:.7s}
 #splash.hide{opacity:0;visibility:hidden}
-.splash-inner{text-align:center;animation:rise 1s ease both}
-.splash-logo{width:154px;height:154px;filter:drop-shadow(0 0 18px rgba(32,234,255,.65));animation:float 2.4s ease-in-out infinite}
-.splash-name{font-size:clamp(24px,6vw,34px);letter-spacing:.22em;font-weight:800;margin:24px 0 8px}
-.splash-name span{color:var(--cyan)}
-.splash-sub{font-size:10px;letter-spacing:.34em;color:#7595a5}
-.loader{width:150px;height:3px;background:#142633;margin:26px auto 0;overflow:hidden;border-radius:9px}
-.loader:after{content:"";display:block;width:42%;height:100%;background:var(--cyan);box-shadow:0 0 12px var(--cyan);animation:load 1.4s ease-in-out infinite}
-@keyframes load{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
-@keyframes float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.025)}}
-@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
-.topbar{height:72px;padding:0 clamp(16px,4vw,42px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:rgba(4,10,16,.82);backdrop-filter:blur(18px);position:sticky;top:0;z-index:10}
-.brand{display:flex;align-items:center;gap:12px;font-weight:850;letter-spacing:.12em}
-.brand svg{width:39px;height:39px;filter:drop-shadow(0 0 8px rgba(32,234,255,.45))}
-.brand small{display:block;font-size:8px;color:var(--muted);letter-spacing:.25em;margin-top:3px;font-weight:600}
-.top-actions{display:flex;gap:9px;align-items:center}
-.btn{border:1px solid var(--line);border-radius:12px;padding:11px 15px;color:var(--text);background:var(--panel2);font-weight:700;transition:.2s}
-.btn:hover{border-color:var(--cyan);box-shadow:var(--glow);transform:translateY(-1px)}
-.btn.primary{background:linear-gradient(120deg,#22eaff,#00a8c8);color:#001016;border:0}
-.layout{display:grid;grid-template-columns:245px minmax(0,1fr);max-width:1500px;margin:auto;min-height:calc(100vh - 72px)}
-.sidebar{border-right:1px solid var(--line);padding:25px 16px;display:flex;flex-direction:column;gap:8px;background:rgba(5,13,21,.56)}
-.nav-label{font-size:9px;color:#5e7b8c;letter-spacing:.24em;margin:19px 10px 7px}
-.nav{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid transparent;border-radius:12px;background:transparent;color:#91a9b7;text-align:left;width:100%;font-size:13px}
-.nav:hover,.nav.active{color:var(--cyan);border-color:var(--line);background:rgba(32,234,255,.07)}
-.sidebar-foot{margin-top:auto;border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--muted);font-size:11px;line-height:1.8}
-.main{padding:clamp(18px,4vw,42px);min-width:0}
-.page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
-.eyebrow{font-size:9px;letter-spacing:.27em;color:var(--cyan);font-weight:800}
-h1{font-size:clamp(25px,4vw,36px);margin:7px 0 0;letter-spacing:-.04em}
-.status{font-size:10px;color:#7de9f5;border:1px solid var(--line);background:rgba(32,234,255,.06);padding:8px 11px;border-radius:30px;white-space:nowrap}
-.hero{position:relative;overflow:hidden;padding:clamp(24px,5vw,48px);border:1px solid var(--line);border-radius:23px;background:linear-gradient(115deg,rgba(11,29,43,.98),rgba(5,14,23,.94));box-shadow:var(--glow);margin-bottom:20px}
-.hero:after{content:"";position:absolute;width:260px;height:260px;border:1px solid rgba(32,234,255,.13);border-radius:50%;right:-80px;top:-135px;box-shadow:0 0 0 25px rgba(32,234,255,.025),0 0 0 55px rgba(32,234,255,.02)}
-.hero h2{font-size:clamp(31px,5vw,52px);line-height:1.02;letter-spacing:-.05em;margin:13px 0}
-.hero h2 span{color:var(--cyan);text-shadow:0 0 22px rgba(32,234,255,.25)}
-.hero p{color:var(--muted);max-width:560px;line-height:1.8;font-size:13px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:18px 0 30px}
-.stat,.tool-card,.workspace{border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,rgba(12,27,40,.96),rgba(7,17,27,.96))}
-.stat{padding:18px}
-.stat small{color:var(--muted);font-size:9px;letter-spacing:.14em}
-.stat strong{display:block;color:var(--cyan);font-size:23px;margin-top:8px}
-.section-title{display:flex;justify-content:space-between;align-items:center;margin:28px 0 14px;gap:10px}
-.section-title h3{margin:0;font-size:17px}
-.section-title span{font-size:9px;color:var(--muted);letter-spacing:.12em}
-.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
-.tool-card{padding:19px;min-height:145px;text-align:left;color:var(--text);transition:.22s}
-.tool-card:hover{transform:translateY(-3px);border-color:rgba(32,234,255,.55);box-shadow:var(--glow)}
-.tool-icon{width:39px;height:39px;border-radius:12px;display:grid;place-items:center;background:rgba(32,234,255,.1);color:var(--cyan);font-size:19px;margin-bottom:15px}
-.tool-card b{display:block;font-size:13px}
-.tool-card p{font-size:11px;line-height:1.6;color:var(--muted);margin:7px 0 0}
-.workspace{padding:20px;margin-top:20px;scroll-margin-top:90px}
-.workspace-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
-.workspace h3{margin:0;font-size:17px}
-textarea{width:100%;min-height:135px;resize:vertical;border:1px solid var(--line);border-radius:14px;padding:15px;background:#050d15;color:var(--text);outline:none}
-textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(32,234,255,.08)}
-.workspace-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
-#output{white-space:pre-wrap;line-height:1.7;color:#d7f8ff;margin-top:17px;font-size:13px;overflow-wrap:anywhere}
-#status{font-size:11px;color:var(--muted);margin-top:8px}
-#welcome{max-width:580px;margin:40px auto;text-align:center;padding:30px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}
-#welcome h2{font-size:27px}
-#welcome p{color:var(--muted);font-size:13px;line-height:1.7}
-#app{display:none}
-footer{text-align:center;color:#617b8a;font-size:10px;letter-spacing:.12em;padding:32px 12px 20px}
-.mobile-nav{display:none}
-@media(max-width:850px){
-.layout{grid-template-columns:1fr}
-.sidebar{display:none}
-.tools{grid-template-columns:repeat(2,minmax(0,1fr))}
-.main{padding:19px 15px 100px}
-.topbar{height:64px;padding:0 14px}
-.brand{font-size:13px}
-.brand svg{width:34px;height:34px}
-.top-actions .btn{padding:9px 11px;font-size:11px}
-.mobile-nav{position:fixed;z-index:20;bottom:0;left:0;right:0;display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom));background:rgba(4,10,16,.94);border-top:1px solid var(--line);backdrop-filter:blur(18px)}
-.mobile-nav button{background:none;border:0;color:#7894a3;font-size:9px;display:flex;flex-direction:column;gap:4px;align-items:center;min-width:54px}
-.mobile-nav button span{font-size:18px}
-.mobile-nav button.active{color:var(--cyan)}
-}
-@media(max-width:430px){
-.stats{gap:8px}
-.stat{padding:13px 10px}
-.stat strong{font-size:19px}
-.stat small{font-size:8px}
-.tools{gap:9px}
-.tool-card{padding:14px;min-height:135px}
-.hero{border-radius:18px}
-.page-head{align-items:flex-start}
-.status{font-size:9px;padding:7px 8px}
-}
+.logo{width:85px;height:85px;border:2px solid var(--cyan);border-radius:25px;display:grid;place-items:center;color:var(--cyan);font-size:45px;font-weight:900;box-shadow:0 0 35px #00eaff55;animation:pulse 1.5s infinite alternate}
+@keyframes pulse{to{transform:scale(1.05);box-shadow:0 0 45px #00eaff99}}
+.splash-title{margin-top:22px;letter-spacing:5px;font-weight:900}
+.splash-sub{margin-top:10px;color:var(--cyan);font-size:11px;letter-spacing:4px}
+header{height:68px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;background:#05090eea;backdrop-filter:blur(15px);z-index:5}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:1px}
+.brand-icon{width:38px;height:38px;border:1px solid var(--cyan);border-radius:12px;display:grid;place-items:center;color:var(--cyan);font-size:22px}
+.brand span,h1 span{color:var(--cyan)}
+.small-btn,.secondary{border:1px solid var(--border);background:var(--panel);color:var(--text);padding:10px 14px;border-radius:10px}
+main{max-width:1150px;margin:auto;padding:30px 5% 70px}
+.hero{padding:38px 28px;border:1px solid var(--border);border-radius:22px;background:linear-gradient(120deg,#0b1822,#071018);position:relative;overflow:hidden}
+.eyebrow{font-size:11px;letter-spacing:4px;color:var(--cyan);margin-bottom:16px}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.1}
+.hero p{color:var(--muted);margin-top:15px;line-height:1.7;max-width:550px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.stat,.tool,.workspace{border:1px solid var(--border);background:var(--panel);border-radius:16px;padding:18px}
+.stat small{color:var(--muted);font-size:11px}
+.stat strong{display:block;color:var(--cyan);font-size:20px;margin-top:9px}
+.section-title{margin:30px 0 16px;font-size:19px}
+.section-title span{color:var(--cyan)}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.tool{min-height:140px;cursor:pointer;text-align:left;color:var(--text);transition:.2s}
+.tool:hover{border-color:var(--cyan);transform:translateY(-3px)}
+.tool-icon{font-size:27px;margin-bottom:13px}
+.tool h3{font-size:15px;margin-bottom:8px}
+.tool p{font-size:12px;color:var(--muted);line-height:1.5}
+.workspace{margin-top:22px}
+.workspace-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.workspace h2{font-size:18px}
+#toolName{color:var(--cyan)}
+textarea{width:100%;min-height:125px;margin-top:17px;padding:15px;border-radius:12px;background:#050b11;border:1px solid var(--border);color:white;resize:vertical;outline:none}
+textarea:focus{border-color:var(--cyan)}
+.actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.primary{background:var(--cyan);color:#001116;border:0;border-radius:10px;padding:12px 19px;font-weight:900}
+#result{display:none;margin-top:16px;padding:16px;background:#050b11;border:1px solid var(--border);border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+#message{color:var(--muted);font-size:12px;margin-top:12px}
+#loginScreen{max-width:430px;margin:55px auto;padding:30px;border:1px solid var(--border);border-radius:22px;background:var(--panel);text-align:center}
+#loginScreen .logo{margin:auto}
+#loginScreen h2{margin-top:22px}
+#loginScreen p{color:var(--muted);font-size:13px;line-height:1.6;margin:12px 0 20px}
+.guest-btn{width:100%;padding:14px;border:0;border-radius:11px;background:var(--cyan);color:#001116;font-weight:900}
+.hidden{display:none!important}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:11px;border-top:1px solid var(--border)}
+@media(max-width:700px){header{padding:0 4%}.brand{font-size:12px}main{padding:20px 4% 60px}.hero{padding:27px 19px}.stats{gap:7px}.stat{padding:12px}.stat strong{font-size:17px}.tools{grid-template-columns:repeat(2,1fr);gap:9px}.tool{padding:14px}}
 </style>
 </head>
 <body>
+<div class="glow one"></div><div class="glow two"></div>
 
 <div id="splash">
- <div class="splash-inner">
-  <svg class="splash-logo" viewBox="0 0 200 200" fill="none">
-   <path d="M100 9 177 53v91l-77 45-77-45V53L100 9Z" stroke="#20eaff" stroke-width="3" opacity=".8"/>
-   <path d="M42 145 91 42q9-19 18 0l49 103M65 112l35-73 35 73" stroke="#20eaff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-   <path d="m29 137 142-77" stroke="#20eaff" stroke-width="8" stroke-linecap="round"/>
-   <circle cx="100" cy="99" r="8" fill="#d9fdff" stroke="#20eaff" stroke-width="4"/>
-  </svg>
-  <div class="splash-name">TECH <span>AI</span> HUB</div>
-  <div class="splash-sub">YOUR INTELLIGENCE SPACE</div>
-  <div class="loader"></div>
- </div>
+ <div class="logo">A</div>
+ <div class="splash-title">TECH AI HUB</div>
+ <div class="splash-sub">YOUR AI. ONE HUB.</div>
 </div>
 
-<header class="topbar">
- <div class="brand">
-  <svg viewBox="0 0 100 100" fill="none">
-   <path d="M50 5 90 28v45L50 96 10 73V28L50 5Z" stroke="#20eaff" stroke-width="3"/>
-   <path d="m22 72 24-48q4-8 8 0l24 48M34 52l16-31 16 31M15 68l70-38" stroke="#20eaff" stroke-width="5" stroke-linecap="round"/>
-  </svg>
-  <div>TECH AI HUB<small>INTELLIGENCE PLATFORM</small></div>
- </div>
- <div class="top-actions">
-  <button class="btn" id="shareBtn" type="button">↗ Share</button>
-  <button class="btn primary" id="loginBtn" onclick="login()">Google Login</button>
-  <button class="btn" id="logoutBtn" onclick="logout()" style="display:none">Logout</button>
- </div>
+<header>
+ <div class="brand"><div class="brand-icon">A</div><div>TECH <span>AI HUB</span></div></div>
+ <button id="logoutBtn" class="small-btn hidden" onclick="logout()">Exit Guest</button>
 </header>
 
-<div class="layout">
- <aside class="sidebar">
-  <div class="nav-label">MAIN MENU</div>
-  <button class="nav active" onclick="scrollToTop()">⌂ &nbsp; Overview</button>
-  <button class="nav" onclick="openTool('chat')">✧ &nbsp; AI Chat</button>
-  <button class="nav" onclick="openTool('code')">⌘ &nbsp; Code Studio</button>
-  <button class="nav" onclick="openTool('website')">▣ &nbsp; Website Builder</button>
-  <button class="nav" onclick="openTool('translate')">文 &nbsp; Translator</button>
-  <button class="nav" onclick="openTool('explain')">◇ &nbsp; AI Explainer</button>
-  <div class="nav-label">COMING SOON</div>
-  <button class="nav" onclick="comingSoon()">▧ &nbsp; Photo & File Tools</button>
-  <div class="sidebar-foot">◉ SYSTEM STATUS<br><b style="color:#20eaff">AI WORKSPACE READY</b><br>Developed by Jatin 🚀</div>
- </aside>
+<main>
+ <section id="loginScreen" class="hidden">
+  <div class="logo">A</div>
+  <h2>Welcome to TECH AI HUB</h2>
+  <p>Continue as a guest. No Google account required.</p>
+  <button id="guestBtn" class="guest-btn" onclick="login()">Continue as Guest ↗</button>
+  <div id="loginMessage"></div>
+ </section>
 
- <main class="main">
-  <div class="page-head">
-   <div>
-    <div class="eyebrow">YOUR INTELLIGENCE SPACE</div>
-    <h1>Overview</h1>
-    <div id="status">Checking login...</div>
-   </div>
-   <div class="status">● SYSTEM ONLINE</div>
+ <section id="dashboard" class="hidden">
+  <div class="hero">
+   <div class="eyebrow">NEXT GENERATION AI PLATFORM</div>
+   <h1>YOUR AI.<br><span>ONE HUB.</span></h1>
+   <p>Your smart AI workspace for chatting, coding, building websites, translating and learning.</p>
   </div>
 
-  <section id="welcome">
-   <div class="eyebrow">WELCOME TO THE FUTURE</div>
-   <h2>Enter Your AI Space</h2>
-   <p>Sign in with Google to open your personal AI workspace and use the available tools.</p>
-   <button class="btn primary" onclick="login()">Continue with Google →</button>
-  </section>
+  <div class="stats">
+   <div class="stat"><small>ACCOUNT</small><strong>GUEST</strong></div>
+   <div class="stat"><small>AI TOOLS</small><strong>05</strong></div>
+   <div class="stat"><small>ACCESS</small><strong>FREE</strong></div>
+  </div>
 
-  <section id="app">
-   <section class="hero">
-    <div class="eyebrow">WELCOME TO THE FUTURE</div>
-    <h2>YOUR AI.<br><span>ONE HUB.</span></h2>
-    <p>One intelligent workspace for your ideas, code, creativity and learning. Explore your tools and make something extraordinary.</p>
-    <button class="btn primary" onclick="document.getElementById('workspace').scrollIntoView({behavior:'smooth'})">Explore Workspace ↗</button>
-   </section>
+  <h2 class="section-title">Explore <span>AI Tools</span></h2>
+  <div class="tools">
+   <button class="tool" onclick="selectTool('chat','AI Chat')"><div class="tool-icon">✦</div><h3>AI Chat</h3><p>Ask questions and explore ideas.</p></button>
+   <button class="tool" onclick="selectTool('code','Code Studio')"><div class="tool-icon">⌘</div><h3>Code Studio</h3><p>Programming and code assistance.</p></button>
+   <button class="tool" onclick="selectTool('website','Website Builder')"><div class="tool-icon">▣</div><h3>Website Builder</h3><p>Create website code and ideas.</p></button>
+   <button class="tool" onclick="selectTool('translate','Translator')"><div class="tool-icon">文</div><h3>Translator</h3><p>Translate text between languages.</p></button>
+   <button class="tool" onclick="selectTool('explain','AI Explainer')"><div class="tool-icon">◎</div><h3>AI Explainer</h3><p>Understand topics simply.</p></button>
+   <div class="tool"><div class="tool-icon">＋</div><h3>More Tools</h3><p>More features are coming soon.</p></div>
+  </div>
 
-   <div class="stats">
-    <div class="stat"><small>ACCOUNT</small><strong>ACTIVE</strong></div>
-    <div class="stat"><small>DAILY REQUEST LIMIT</small><strong>20</strong></div>
-    <div class="stat"><small>AVAILABLE AI TOOLS</small><strong>05</strong></div>
+  <section class="workspace">
+   <div class="workspace-head">
+    <h2>Workspace — <span id="toolName">AI Chat</span></h2>
+    <button class="secondary" onclick="clearWorkspace()">Clear</button>
    </div>
-
-   <div class="section-title"><h3>Explore AI Tools</h3><span>CHOOSE YOUR WORKSPACE</span></div>
-
-   <div class="tools">
-    <button class="tool-card" onclick="openTool('chat')"><div class="tool-icon">✧</div><b>AI Chat</b><p>Ask questions and explore ideas with AI.</p></button>
-    <button class="tool-card" onclick="openTool('code')"><div class="tool-icon">⌘</div><b>Code Studio</b><p>Programming assistance and code explanations.</p></button>
-    <button class="tool-card" onclick="openTool('website')"><div class="tool-icon">▣</div><b>Website Builder</b><p>Generate HTML, CSS and JavaScript code.</p></button>
-    <button class="tool-card" onclick="openTool('translate')"><div class="tool-icon">文</div><b>Translator</b><p>Translate text between languages.</p></button>
-    <button class="tool-card" onclick="openTool('explain')"><div class="tool-icon">◇</div><b>AI Explainer</b><p>Understand complex topics in simple words.</p></button>
-    <button class="tool-card" onclick="comingSoon()"><div class="tool-icon">＋</div><b>Photo & File Tools</b><p>More creative AI features are coming soon.</p></button>
-   </div>
-
-   <section class="workspace" id="workspace">
-    <div class="workspace-head">
-     <h3 id="toolTitle">AI Chat</h3>
-     <span class="status">● READY</span>
-    </div>
-    <textarea id="prompt" placeholder="Type your message here..."></textarea>
-    <div class="workspace-actions">
-     <span style="font-size:10px;color:var(--muted)">AI responses may need verification.</span>
-     <button class="btn primary" id="sendBtn" onclick="sendPrompt()">Send Request ↗</button>
-    </div>
-    <div id="output"></div>
-   </section>
+   <textarea id="prompt" placeholder="Type your question here..."></textarea>
+   <div class="actions"><button id="sendBtn" class="primary" onclick="sendPrompt()">Generate Answer ↗</button></div>
+   <div id="message"></div>
+   <div id="result"></div>
   </section>
+ </section>
+</main>
+<footer>TECH AI HUB · Developed by Jatin</footer>
 
-  <footer>TECH AI HUB · DEVELOPED BY JATIN 🚀</footer>
- </main>
-</div>
-
-<nav class="mobile-nav">
- <button class="active" onclick="scrollToTop()"><span>⌂</span>Home</button>
- <button onclick="openTool('chat')"><span>✧</span>AI Chat</button>
- <button onclick="openTool('code')"><span>⌘</span>Code</button>
- <button onclick="openTool('translate')"><span>文</span>Translate</button>
- <button onclick="comingSoon()"><span>＋</span>More</button>
-</nav>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL="https://bawkgdqbnuiqqkdplywx.supabase.co";
 const SUPABASE_KEY="sb_publishable_URKK_Lzq9xf3f9UAoIyUTw_tLjpoIXX";
 const API_URL="https://tech-ai-hub.onrender.com";
 
-const db=window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY,
- {
-  auth:{
-   persistSession:true,
-   autoRefreshToken:true,
-   detectSessionInUrl:true,
-   storageKey:"tech-ai-hub-auth"
-  }
- }
-);
-
-let currentTool="chat";
-let checking=false;
-
-window.addEventListener("load",()=>{
- setTimeout(()=>{
-  document.getElementById("splash").classList.add("hide");
- },1900);
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+ auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
 });
 
+let currentSession=null;
+let currentTool="chat";
+
 function showUser(user){
- document.getElementById("welcome").style.display=user?"none":"block";
- document.getElementById("app").style.display=user?"block":"none";
- document.getElementById("loginBtn").style.display=user?"none":"inline-block";
- document.getElementById("logoutBtn").style.display=user?"inline-block":"none";
- document.getElementById("status").textContent=
-  user?"Signed in: "+(user.email||"Google account"):"Please sign in to continue.";
+ currentSession=user?true:false;
+ document.getElementById("loginScreen").classList.toggle("hidden",!!user);
+ document.getElementById("dashboard").classList.toggle("hidden",!user);
+ document.getElementById("logoutBtn").classList.toggle("hidden",!user);
 }
 
 async function login(){
- const {error}=await db.auth.signInWithOAuth({
-  provider:"google",
-  options:{
-   redirectTo:"https://jensksnndjdndkdn-arch.github.io/tech-ai-hub/"
-  }
- });
- if(error)alert(error.message);
+ const btn=document.getElementById("guestBtn");
+ const msg=document.getElementById("loginMessage");
+ btn.disabled=true;
+ btn.textContent="Creating guest session...";
+ msg.textContent="Please wait...";
+ try{
+  const {data,error}=await db.auth.signInAnonymously();
+  if(error)throw error;
+  showUser(data.user);
+ }catch(e){
+  msg.textContent="Guest login failed: "+e.message;
+ }finally{
+  btn.disabled=false;
+  btn.textContent="Continue as Guest ↗";
+ }
 }
 
 async function logout(){
- const {error}=await db.auth.signOut();
- if(error){
-  alert(error.message);
-  return;
- }
+ await db.auth.signOut();
  showUser(null);
 }
 
-async function checkUser(){
- if(checking)return;
- checking=true;
- try{
-  const {data,error}=await db.auth.getSession();
-  if(error)throw error;
-  showUser(data.session?.user||null);
- }catch(error){
-  document.getElementById("status").textContent="Login check failed: "+error.message;
- }finally{
-  checking=false;
- }
-}
-
-function openTool(tool){
+function selectTool(tool,name){
  currentTool=tool;
- const names={
-  chat:"AI Chat",
-  code:"Code Studio",
-  translate:"Translator",
-  explain:"AI Explainer",
-  website:"Website Builder"
- };
- document.getElementById("toolTitle").textContent=names[tool]||"AI Workspace";
- document.getElementById("output").textContent="";
- document.getElementById("workspace").scrollIntoView({
-  behavior:"smooth",
-  block:"start"
- });
- document.querySelectorAll(".nav").forEach(x=>x.classList.remove("active"));
+ document.getElementById("toolName").textContent=name;
+ document.getElementById("prompt").placeholder="Enter your "+name+" request...";
+ document.querySelector(".workspace").scrollIntoView({behavior:"smooth"});
 }
 
-function comingSoon(){
- alert("Photo and file tools are planned for a future update.");
+function clearWorkspace(){
+ document.getElementById("prompt").value="";
+ document.getElementById("result").style.display="none";
+ document.getElementById("message").textContent="";
 }
 
 async function sendPrompt(){
- const field=document.getElementById("prompt");
- const out=document.getElementById("output");
+ const prompt=document.getElementById("prompt").value.trim();
+ const result=document.getElementById("result");
  const btn=document.getElementById("sendBtn");
- const prompt=field.value.trim();
 
- if(!prompt)return;
-
- const {data:{session}}=await db.auth.getSession();
- if(!session){
-  showUser(null);
-  return;
- }
+ if(!prompt){document.getElementById("message").textContent="Enter your question first.";return}
+ const {data,error}=await db.auth.getSession();
+ if(error||!data.session){showUser(null);return}
 
  btn.disabled=true;
- btn.textContent="Working...";
- out.textContent="Connecting to TECH AI HUB...";
+ btn.textContent="Thinking...";
+ result.style.display="block";
+ result.textContent="AI is preparing your answer...";
+ document.getElementById("message").textContent="Connecting to AI server...";
 
  try{
   const response=await fetch(API_URL+"/api/"+currentTool,{
    method:"POST",
    headers:{
     "Content-Type":"application/json",
-    "Authorization":"Bearer "+session.access_token
+    "Authorization":"Bearer "+data.session.access_token
    },
    body:JSON.stringify({prompt})
   });
-
-  const result=await response.json();
-
-  if(!response.ok){
-   throw new Error(result.message||"Request failed ("+response.status+")");
-  }
-
-  out.textContent=result.response||result.message||JSON.stringify(result);
-
- }catch(error){
-  out.textContent="Connection error: "+error.message;
+  const output=await response.json();
+  if(!response.ok)throw new Error(output.error||"Request failed");
+  result.textContent=output.response||"No answer received.";
+  document.getElementById("message").textContent="Response generated.";
+ }catch(e){
+  result.textContent="Error: "+e.message;
+  document.getElementById("message").textContent="Please try again.";
  }finally{
   btn.disabled=false;
-  btn.textContent="Send Request ↗";
+  btn.textContent="Generate Answer ↗";
  }
 }
 
-document.getElementById("shareBtn").addEventListener("click",async()=>{
- const shareData={
-  title:"TECH AI HUB",
-  text:"Explore my TECH AI HUB AI workspace.",
-  url:location.href
- };
-
- try{
-  if(navigator.share){
-   await navigator.share(shareData);
-  }else if(navigator.clipboard){
-   await navigator.clipboard.writeText(location.href);
-   alert("Website link copied!");
-  }else{
-   alert("Share this link: "+location.href);
-  }
- }catch(e){
-  if(e.name!=="AbortError"){
-   alert("Unable to share right now.");
-  }
- }
-});
-
-db.auth.onAuthStateChange((event,session)=>{
+db.auth.onAuthStateChange((_event,session)=>{
  showUser(session?.user||null);
 });
 
-checkUser();
+window.addEventListener("load",async()=>{
+ setTimeout(()=>document.getElementById("splash").classList.add("hide"),1600);
+ const {data,error}=await db.auth.getSession();
+ if(error){showUser(null);return}
+ if(data.session){
+  showUser(data.session.user);
+ }else{
+  showUser(null);
+ }
+});
 </script>
 </body>
 </html>
