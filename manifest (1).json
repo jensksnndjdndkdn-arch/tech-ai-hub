@@ -1,0 +1,13 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "TECH AI HUB",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "TECH AI",
+  "start_url": "/",
+  "theme_color": "#05090e",
+  "id": "tech-ai-hub",
+  "description": "Your AI. One Hub. Smart AI tools for everyone."
+}
